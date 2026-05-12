@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Empresa {
+
+  // ID único da empresa
+  id        Int        @id @default(autoincrement())
+
+  // Nome da pizzaria
+  nome      String
+
+  // Telefone da empresa
+  telefone  String
+
+  // Data de criação
+  createdAt DateTime   @default(now())
+
+  // Relação: uma empresa possui vários produtos
+  produtos  Produto[]
+
+  // Relação: uma empresa possui vários usuários
+  usuarios  Usuario[]
+
+  // Relação: uma empresa possui vários pedidos
+  pedidos   Pedido[]
+}
+
+model Produto {
+
+  // ID único do produto
+  id          Int      @id @default(autoincrement())
+
+  // Nome da pizza/produto
+  nome        String
+
+  // Descrição do produto
+  descricao   String
+
+  // Preço
+  preco       Float
+
+  // Data criação
+  createdAt   DateTime @default(now())
+
+  // Chave estrangeira da empresa
+  empresaId   Int
+
+  // Relação com empresa
+  empresa     Empresa  @relation(fields: [empresaId], references: [id])
+
+  // Relação com itens do pedido
+  itens       ItemPedido[]
+}
+
+model Usuario {
+
+  // ID único usuário
+  id          Int      @id @default(autoincrement())
+
+  // Nome usuário
+  nome        String
+
+  // Email único
+  email       String   @unique
+
+  // Senha criptografada
+  senha       String
+
+  // Data criação
+  createdAt   DateTime @default(now())
+
+  // Empresa do usuário
+  empresaId   Int
+
+  // Relação com empresa
+  empresa     Empresa  @relation(fields: [empresaId], references: [id])
+}
+
+model Pedido {
+
+  // ID do pedido
+  id            Int           @id @default(autoincrement())
+
+  // Nome cliente
+  clienteNome   String
+
+  // Status pedido
+  status        String        @default("PENDENTE")
+
+  // Valor total
+  total         Float         @default(0)
+
+  // Data criação
+  createdAt     DateTime      @default(now())
+
+  // Empresa dona do pedido
+  empresaId     Int
+
+  // Relação empresa
+  empresa       Empresa       @relation(fields: [empresaId], references: [id])
+
+  // Itens do pedido
+  itens         ItemPedido[]
+}
+
+model ItemPedido {
+
+  // ID item pedido
+  id            Int       @id @default(autoincrement())
+
+  // Quantidade produto
+  quantidade    Int
+
+  // Preço produto no momento compra
+  preco         Float
+
+  // Pedido relacionado
+  pedidoId      Int
+
+  // Relação pedido
+  pedido        Pedido    @relation(fields: [pedidoId], references: [id])
+
+  // Produto relacionado
+  produtoId     Int
+
+  // Relação produto
+  produto       Produto   @relation(fields: [produtoId], references: [id])
+}
